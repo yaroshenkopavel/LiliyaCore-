@@ -9,7 +9,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
   phone-preflight:
     runs-on: [self-hosted, ARM64, android-device]
@@ -55,15 +54,3 @@ jobs:
               print('BRIDGE_PROBE_FAILURE=' + type(exc).__name__)
               raise SystemExit(3)
           PY
-
-  runner-status:
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: Read-only registered self-hosted runner status
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/actions/runners?per_page=100" --jq '.runners[] | {name: .name, status: .status, busy: .busy, labels: [.labels[].name]}'
