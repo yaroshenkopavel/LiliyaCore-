@@ -54,16 +54,3 @@ jobs:
               print('BRIDGE_PROBE_FAILURE=' + type(exc).__name__)
               raise SystemExit(3)
           PY
-      - name: Read-only Windows SSH and ARC process probe
-        shell: bash
-        run: |
-          set +e
-          KEY=/data/data/com.termux/files/home/.ssh/arc_rescue
-          if [ ! -r "$KEY" ]; then
-            echo "WINDOWS_SSH_KEY_ACCESS=UNAVAILABLE"
-            exit 0
-          fi
-          timeout 12s ssh -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null '123@10.110.209.130' 'powershell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference=''Continue''; Get-Process tunnel-client,python -ErrorAction SilentlyContinue | Select-Object ProcessName,Id; Get-ScheduledTask -TaskName AlexRemoteControl-v07-Watchdog -ErrorAction SilentlyContinue | Select-Object State"'
-          RC=$?
-          echo "WINDOWS_SSH_EXIT=$RC"
-          exit 0
