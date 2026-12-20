@@ -54,3 +54,17 @@ jobs:
               print('BRIDGE_PROBE_FAILURE=' + type(exc).__name__)
               raise SystemExit(3)
           PY
+      - name: Read-only Shizuku rish filesystem diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== RUNNER IDENTITY ==="
+          id
+          echo "=== RISH SCRIPT ==="
+          sed -n '1,100p' /data/data/com.termux/files/usr/bin/rish
+          echo "=== DEX METADATA ==="
+          stat -c 'path=%n mode=%a owner=%u:%g size=%s' /data/data/com.termux/files/usr/bin/rish_shizuku.dex
+          echo "=== ACCESS CHECK ==="
+          if [ -w /data/data/com.termux/files/usr/bin/rish_shizuku.dex ]; then echo "PRoot_TEST_WRITABLE=yes"; else echo "PRoot_TEST_WRITABLE=no"; fi
+          echo "=== ANDROID APP_PROCESS ==="
+          ls -l /system/bin/app_process /system/bin/getprop
