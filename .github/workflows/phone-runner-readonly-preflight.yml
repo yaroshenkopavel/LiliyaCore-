@@ -68,3 +68,16 @@ jobs:
           if [ -w /data/data/com.termux/files/usr/bin/rish_shizuku.dex ]; then echo "PRoot_TEST_WRITABLE=yes"; else echo "PRoot_TEST_WRITABLE=no"; fi
           echo "=== ANDROID APP_PROCESS ==="
           ls -l /system/bin/app_process /system/bin/getprop
+      - name: Repair Shizuku DEX permissions and verify shell
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEX=/data/data/com.termux/files/usr/bin/rish_shizuku.dex
+          echo "=== ANDROID TOOL ==="
+          ls -l /system/bin/toybox /system/bin/chmod
+          echo "=== SET READ-ONLY DEX PERMISSIONS ==="
+          /system/bin/toybox chmod 400 "$DEX"
+          stat -c 'DEX_MODE=%a DEX_OWNER=%u:%g DEX_SIZE=%s' "$DEX"
+          echo "=== DIRECT SHIZUKU SHELL TEST ==="
+          export RISH_APPLICATION_ID=com.termux
+          /system/bin/app_process -Djava.class.path="$DEX" /system/bin --nice-name=rish rikka.shizuku.shell.ShizukuShellLoader -c 'echo SHIZUKU_DIRECT_OK; id; echo === ADDRESSES ===; ip -brief address; echo === ROUTES ===; ip route show; echo === NEIGHBORS ===; ip neigh show'
