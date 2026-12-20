@@ -54,3 +54,35 @@ jobs:
               print('BRIDGE_PROBE_FAILURE=' + type(exc).__name__)
               raise SystemExit(3)
           PY
+
+      - name: Read-only local subnet discovery for Windows ARC
+        shell: bash
+        run: |
+          set +e
+          echo "=== PHONE NETWORK ROUTES ==="
+          ip -4 addr show 2>&1 | head -80
+          ip -4 route show 2>&1 | head -40
+          python3 - <<'PY'
+          import concurrent.futures, socket
+          subnet = "10.110.209."
+          ports = (22, 49733, 49735)
+          def probe(item):
+              host, port = item
+              s = socket.socket()
+              s.settimeout(0.35)
+              try:
+                  s.connect((host, port))
+                  return (host, port, "OPEN")
+              except Exception:
+                  return None
+              finally:
+                  s.close()
+          targets = [(subnet+str(i), p) for i in range(1,255) for p in ports]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=80) as pool:
+              found = [x for x in pool.map(probe, targets) if x]
+          print("DISCOVERY_OPEN_ENDPOINTS_BEGIN")
+          for host, port, state in found:
+              print(f"{host}:{port} {state}")
+          print("DISCOVERY_OPEN_ENDPOINTS_END")
+          print("DISCOVERY_COUNT="+str(len(found)))
+          PY
