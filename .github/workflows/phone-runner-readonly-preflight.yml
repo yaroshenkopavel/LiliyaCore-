@@ -54,3 +54,14 @@ jobs:
               print('BRIDGE_PROBE_FAILURE=' + type(exc).__name__)
               raise SystemExit(3)
           PY
+      - name: Read-only Android host network view via Shizuku
+        shell: bash
+        run: |
+          set -euo pipefail
+          RISH=/data/data/com.termux/files/usr/bin/rish
+          if [ ! -x "$RISH" ]; then
+            echo "SHIZUKU_RISH=NOT_EXECUTABLE"
+            exit 4
+          fi
+          echo "SHIZUKU_RISH=AVAILABLE"
+          "$RISH" -c 'echo === ANDROID_IDENTITY ===; id; echo === ADDRESSES ===; ip -brief address 2>&1; echo === ROUTES ===; ip route show 2>&1; echo === NEIGHBORS ===; ip neigh show 2>&1'
